@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: event_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: eventdb
+    volumes:
+      - event_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  eventapi:
+    build: .
+    container_name: event_api
+    depends_on:
+      - postgres
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=eventdb;Username=postgres;Password=postgres
+      Jwt__Key: super_secret_jwt_key_123
+      Jwt__Issuer: EventApi
+      Jwt__Audience: EventApiUsers
+    ports:
+      - "8080:8080"
+    command: ["dotnet", "EventApi.dll"]
+
+volumes:
+  event_data:
